@@ -125,6 +125,12 @@ BeforeAll {
                         switch ($name) {
                             'Show-ThemedMessage' { [void](Show-ThemedMessage -Owner $main -Title 'Error' -Message 'The query could not run.' -Buttons OK) }
                             'Show-ConfirmDialog' { [void](Show-ConfirmDialog -Title 'Remove Script' -Message 'Permanently remove the script?' -Owner $main) }
+                            'Invoke-SuiteUiWork' {
+                                # The work dialog of a site action: read-only work, so the close of the measurement drops it at once.
+                                $workRunspace = New-SuiteBgRunspace -ModulePath (Join-Path $Root 'Lib\SuiteCommon\SuiteCommon.psd1')
+                                try { [void](Invoke-SuiteUiWork -Owner $main -Runspace $workRunspace -ReadOnly -Title 'Site Work' -Message 'Working...' -ScriptBlock { param($State) $null = $State; Start-Sleep -Seconds 30 }) }
+                                finally { $workRunspace.CloseAsync() }
+                            }
                             default { $timer.Stop(); $holder.Error = 'no recipe for ' + $name }
                         }
                     }
