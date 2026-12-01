@@ -136,14 +136,14 @@ function Show-PasOptionsDialog {
     }
     [void]$connection.Children.Add($txtSite)
     [void]$connection.Children.Add((New-PasOptionsText 'SMS Provider' 14 -Bold -Margin '0,10,0,2'))
-    $txtProvider = [Windows.Controls.TextBox]::new(); $txtProvider.Text = $script:prefs.SMSProvider; $txtProvider.Height = 28; [Windows.Automation.AutomationProperties]::SetAutomationId($txtProvider, 'txtSmsProvider')
+    $txtProvider = [Windows.Controls.TextBox]::new(); $txtProvider.Text = $script:prefs.SMSProvider; $txtProvider.ToolTip = 'The FQDN of the server that runs the SMS Provider of the site.'; $txtProvider.Height = 28; [Windows.Automation.AutomationProperties]::SetAutomationId($txtProvider, 'txtSmsProvider')
     [MahApps.Metro.Controls.TextBoxHelper]::SetWatermark($txtProvider, 'server.fqdn')
     [void]$connection.Children.Add($txtProvider)
     [void]$connection.Children.Add((New-PasOptionsText 'A value saved here wins. The suite launcher fills an empty value. Enter the provider name that its certificate carries, normally the FQDN. Select Resolve Targets again after a change.' 11 -Margin '0,10,0,0' -Muted))
 
     $scripts = [Windows.Controls.StackPanel]::new()
     [void]$scripts.Children.Add((New-PasOptionsText 'Run Scripts' 18 -Weight SemiBold -Margin '0,0,0,12'))
-    $chkApprove = [Windows.Controls.CheckBox]::new(); $chkApprove.Content = 'Approve scripts after submission'; $chkApprove.IsChecked = [bool]$script:prefs.ApproveAfterSubmit; [Windows.Automation.AutomationProperties]::SetAutomationId($chkApprove, 'chkApproveAfterSubmit')
+    $chkApprove = [Windows.Controls.CheckBox]::new(); $chkApprove.Content = 'Approve scripts after submission'; $chkApprove.ToolTip = 'Approve each script that you submit. The site must let you approve your own scripts.'; $chkApprove.IsChecked = [bool]$script:prefs.ApproveAfterSubmit; [Windows.Automation.AutomationProperties]::SetAutomationId($chkApprove, 'chkApproveAfterSubmit')
     [void]$scripts.Children.Add($chkApprove)
     [void]$scripts.Children.Add((New-PasOptionsText 'Configuration Manager decides. By default, the site requires a second approver, and the author cannot approve. Microsoft recommends allowing authors to approve their own scripts only in a lab. When the site refuses, the script stays waiting for approval and the status line shows the reason.' 11 -Margin '0,10,0,0' -Muted))
 

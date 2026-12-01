@@ -229,7 +229,7 @@ $ui.editor.Add_PreviewKeyDown({param($s,$e)
     if($e.Key -eq 'Space' -and ([Windows.Input.Keyboard]::Modifiers -band [Windows.Input.ModifierKeys]::Control)){
         $menu=[Windows.Controls.ContextMenu]::new()
         $words=if($script:mode -eq 'Pivot'){@('Bios','Disk','OS','User','Service','Process','InstalledSoftware','where','project','summarize','count()','distinct','take','order by')}else{@('param()','Get-CimInstance','Get-Service','Select-Object','Where-Object','ConvertTo-Json -Compress','foreach','try','catch','[pscustomobject]')}
-        foreach($word in $words){$item=[Windows.Controls.MenuItem]::new();$item.Header=$word;$item.Add_Click({param($s,$e) $ui.editor.Document.Insert($ui.editor.CaretOffset,[string]$s.Header)});$menu.Items.Add($item)|Out-Null}
+        foreach($word in $words){$item=[Windows.Controls.MenuItem]::new();$item.Header=$word;$item.ToolTip='Insert this word at the cursor of the editor.';$item.Add_Click({param($s,$e) $ui.editor.Document.Insert($ui.editor.CaretOffset,[string]$s.Header)});$menu.Items.Add($item)|Out-Null}
         $menu.PlacementTarget=$ui.editor;$menu.IsOpen=$true;$e.Handled=$true
     }
 })
