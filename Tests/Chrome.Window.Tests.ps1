@@ -59,6 +59,8 @@ BeforeAll {
     $suiteAst = [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $script:RepoDir 'Lib\SuiteCommon\SuiteCommon.psm1'), [ref]$null, [ref]$null)
     $suiteDialog = @($suiteAst.FindAll({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and @($n.Body.FindAll($isDialogString, $true)).Count -gt 0 }, $true) | ForEach-Object { $_.Name })
     $script:SharedDialogFunction = @($suiteDialog | Where-Object { $called -contains $_ } | Sort-Object -Unique)
+    # The work dialog of Invoke-SuiteUiWork is measured whether or not the start script calls it.
+    $script:SharedDialogFunction = @(@($script:SharedDialogFunction) + @($suiteDialog | Where-Object { $_ -eq 'Invoke-SuiteUiWork' }) | Sort-Object -Unique)
 
     $script:Measured = @{}
     foreach ($dark in $true, $false) {
@@ -125,6 +127,12 @@ BeforeAll {
                         switch ($name) {
                             'Show-ThemedMessage' { [void](Show-ThemedMessage -Owner $main -Title 'Error' -Message 'The query could not run.' -Buttons OK) }
                             'Show-ConfirmDialog' { [void](Show-ConfirmDialog -Title 'Remove Script' -Message 'Permanently remove the script?' -Owner $main) }
+                            'Invoke-SuiteUiWork' {
+                                # The work dialog of a site action: read-only work, so the close of the measurement drops it at once.
+                                $workRunspace = New-SuiteBgRunspace -ModulePath (Join-Path $Root 'Lib\SuiteCommon\SuiteCommon.psd1')
+                                try { [void](Invoke-SuiteUiWork -Owner $main -Runspace $workRunspace -ReadOnly -Title 'Site Work' -Message 'Working...' -ScriptBlock { param($State) $null = $State; Start-Sleep -Seconds 30 }) }
+                                finally { Close-SuiteBgRunspace -Runspace $workRunspace }
+                            }
                             default { $timer.Stop(); $holder.Error = 'no recipe for ' + $name }
                         }
                     }
@@ -157,6 +165,11 @@ Describe 'Chrome <Theme>' -ForEach $script:ThemeCases -Skip:(-not $script:Window
         $script:SharedDialogFunction.Count | Should -BeGreaterThan 0
         @($script:M.Dialogs | Where-Object { $_.Source -ne 'script' }).Count | Should -Be $script:SharedDialogFunction.Count
         @($script:M.Unmeasured) | Should -BeNullOrEmpty
+    }
+
+    It 'measures the work dialog of Invoke-SuiteUiWork' {
+        $script:SharedDialogFunction | Should -Contain 'Invoke-SuiteUiWork'
+        @($script:M.Dialogs | Where-Object { $_.Source -eq 'Invoke-SuiteUiWork' }).Count | Should -Be 1
     }
 
     It 'gives every dialog the title bar brush of the main window' {

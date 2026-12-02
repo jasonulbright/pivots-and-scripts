@@ -96,7 +96,7 @@ function Show-PasParameterDialog {
    </Style.Triggers>
   </Style>
  </ResourceDictionary></Window.Resources>
- <DockPanel Margin="18"><StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0"><Button x:Name="apply" Content="Use Parameters" IsDefault="True" Style="{StaticResource DialogAccentButton}"/><Button x:Name="btnCancel" Content="Cancel" IsCancel="True" Style="{StaticResource DialogButton}"/></StackPanel><TextBlock x:Name="notice" DockPanel.Dock="Top" Text="Values are sent to the approved ConfigMgr script. Run Scripts accepts string and integer values without single quotes. No parameter expressions are evaluated locally." TextWrapping="Wrap" Margin="0,0,0,12"/><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="fields"/></ScrollViewer></DockPanel>
+ <DockPanel Margin="18"><StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0"><Button x:Name="apply" Content="Use Parameters" ToolTip="Keep these parameter values for the next run of this script." IsDefault="True" Style="{StaticResource DialogAccentButton}"/><Button x:Name="btnCancel" Content="Cancel" IsCancel="True" Style="{StaticResource DialogButton}"/></StackPanel><TextBlock x:Name="notice" DockPanel.Dock="Top" Text="Values are sent to the approved ConfigMgr script. Run Scripts accepts string and integer values without single quotes. No parameter expressions are evaluated locally." TextWrapping="Wrap" Margin="0,0,0,12"/><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="fields"/></ScrollViewer></DockPanel>
 </Controls:MetroWindow>
 '@
     $reader=[Xml.XmlNodeReader]::new([xml]$xaml)
@@ -113,6 +113,7 @@ function Show-PasParameterDialog {
         $value=if($reuse -and $script:parameters.ContainsKey($p.Name)){$script:parameters[$p.Name]}else{$p.DefaultLiteral}
         if(@($p.Choices).Count){$control=[Windows.Controls.ComboBox]::new();$control.SetResourceReference([Windows.Controls.ItemsControl]::ItemContainerStyleProperty,'ThemedComboBoxItemStyle');$control.ItemsSource=@($p.Choices);$control.SelectedItem=[string]$value}
         else{$control=[Windows.Controls.TextBox]::new();$control.Text=[string]$value;$control.MinHeight=28}
+        $control.ToolTip='The value of this script parameter.'
         if(-not $p.SiteType){$control.IsEnabled=$false}
         $controls[$p.Name]=@{Control=$control;Definition=$p}
         $panel.Children.Add($control)|Out-Null

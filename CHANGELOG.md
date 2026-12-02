@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Tooltips for the word completion menu of the editor.
+
 ## [2026.11.22.0020] - 2026-11-22
 
 ## 1 change: data kept per site
