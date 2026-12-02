@@ -1,10 +1,12 @@
 # Changelog
 
-## [Unreleased]
+## [2026.12.01.0021] - 2026-12-01
+
+## 1 change: tooltips for the word completion menu
 
 ### Added
 
-- Tooltips for the word completion menu of the editor.
+- Add tooltips for the word completion menu of the editor.
 
 ## [2026.11.22.0020] - 2026-11-22
 
