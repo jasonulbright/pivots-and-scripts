@@ -1,5 +1,15 @@
 # Changelog
 
+## [2026.12.05.0022] - 2026-12-05
+
+## 3 fixes: the connection works with a site saved twice
+
+### Fixed
+
+- Connect when the ConfigMgr console saved one site twice.
+- Keep the site drive only when DNS confirms a short or full server name.
+- Name the site server in the connection log line.
+
 ## [2026.12.01.0021] - 2026-12-01
 
 ## 1 change: tooltips for the word completion menu
