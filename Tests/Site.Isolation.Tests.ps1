@@ -276,7 +276,7 @@ Describe 'Pivots and Scripts source builds no site store from the data root' {
 
     It 'makes the Site Code field read-only with the launcher tooltip when a site is active' {
         $script:optionsText.Contains('$txtSite.IsReadOnly = $true') | Should -BeTrue
-        $script:optionsText.Contains('The site is chosen in the AppPackager Suite launcher. Restart this tool after you change it.') | Should -BeTrue
+        $script:optionsText.Contains('Change the site in the AppPackager Suite launcher, then restart this tool.') | Should -BeTrue
     }
 
     It 'ignores the -SiteCode parameter when the launcher chose a site' {
