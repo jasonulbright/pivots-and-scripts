@@ -112,8 +112,8 @@ function Show-PasOptionsDialog {
   <Border Grid.Column="1" Background="{DynamicResource MahApps.Brushes.Gray8}"/>
   <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto"><ContentControl x:Name="contentArea" Margin="20,18,20,18"/></ScrollViewer>
   <Border Grid.ColumnSpan="3" Grid.Row="1" BorderBrush="{DynamicResource MahApps.Brushes.Gray8}" BorderThickness="0,1,0,0"><StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="20,12,20,12">
-   <Button x:Name="btnOK" ToolTip="Save the options and close the window." Content="OK" IsDefault="True" Style="{StaticResource DialogAccentButton}"/>
-   <Button x:Name="btnCancel" ToolTip="Close the window and discard the changes." Content="Cancel" IsCancel="True" Style="{StaticResource DialogButton}"/>
+   <Button x:Name="btnOK" ToolTip="Save the options and close the dialog." Content="OK" IsDefault="True" Style="{StaticResource DialogAccentButton}"/>
+   <Button x:Name="btnCancel" ToolTip="Close the dialog and discard the changes." Content="Cancel" IsCancel="True" Style="{StaticResource DialogButton}"/>
   </StackPanel></Border>
  </Grid>
 </Controls:MetroWindow>
