@@ -118,14 +118,14 @@ function Show-PasScriptsDialog {
    </StackPanel>
    <TextBox x:Name="comment" ToolTip="Enter an optional comment to send with an approval or a denial." Margin="3" Controls:TextBoxHelper.Watermark="Approval or denial comment"/>
   </DockPanel>
-  <DataGrid x:Name="grid" ToolTip="The scripts of Run Scripts on this site, with their state and approver." Style="{StaticResource ThemedDataGridStyle}" ColumnHeaderStyle="{StaticResource GridHeaderStyle}" CellStyle="{StaticResource GridCellStyle}" IsReadOnly="True" AutoGenerateColumns="False" SelectionMode="Single" CanUserAddRows="False">
+  <DataGrid x:Name="grid" ToolTip="This grid lists the scripts of Run Scripts on this site, with their state and approver." Style="{StaticResource ThemedDataGridStyle}" ColumnHeaderStyle="{StaticResource GridHeaderStyle}" CellStyle="{StaticResource GridCellStyle}" IsReadOnly="True" AutoGenerateColumns="False" SelectionMode="Single" CanUserAddRows="False">
    <DataGrid.Columns>
     <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*" MinWidth="200"/>
     <DataGridTextColumn Header="State" Binding="{Binding State}" Width="Auto"/>
     <DataGridTextColumn Header="Author" Binding="{Binding Author}" Width="Auto"/>
     <DataGridTextColumn Header="Approver" Binding="{Binding Approver}" Width="Auto"/>
     <DataGridTextColumn Header="Last Updated" Binding="{Binding LastUpdated}" Width="Auto"/>
-    <DataGridTextColumn Header="GUID" Binding="{Binding ScriptGuid}" Width="Auto"><DataGridTextColumn.HeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource GridHeaderStyle}"><Setter Property="ToolTip" Value="The GUID of the script in Run Scripts."/></Style></DataGridTextColumn.HeaderStyle></DataGridTextColumn>
+    <DataGridTextColumn Header="GUID" Binding="{Binding ScriptGuid}" Width="Auto"><DataGridTextColumn.HeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource GridHeaderStyle}"><Setter Property="ToolTip" Value="This column shows the GUID of the script in Run Scripts."/></Style></DataGridTextColumn.HeaderStyle></DataGridTextColumn>
    </DataGrid.Columns>
   </DataGrid>
  </DockPanel>
