@@ -108,12 +108,12 @@ function Show-PasOptionsDialog {
   </Style>
  </ResourceDictionary></Window.Resources>
  <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="190"/><ColumnDefinition Width="1"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-  <ListBox x:Name="lstNav" BorderThickness="0" Padding="0,8,0,0" ItemContainerStyle="{StaticResource ThemedListBoxItemStyle}"/>
+  <ListBox x:Name="lstNav" ToolTip="Select an options page to show its settings." BorderThickness="0" Padding="0,8,0,0" ItemContainerStyle="{StaticResource ThemedListBoxItemStyle}"/>
   <Border Grid.Column="1" Background="{DynamicResource MahApps.Brushes.Gray8}"/>
   <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto"><ContentControl x:Name="contentArea" Margin="20,18,20,18"/></ScrollViewer>
   <Border Grid.ColumnSpan="3" Grid.Row="1" BorderBrush="{DynamicResource MahApps.Brushes.Gray8}" BorderThickness="0,1,0,0"><StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="20,12,20,12">
-   <Button x:Name="btnOK" Content="OK" IsDefault="True" Style="{StaticResource DialogAccentButton}"/>
-   <Button x:Name="btnCancel" Content="Cancel" IsCancel="True" Style="{StaticResource DialogButton}"/>
+   <Button x:Name="btnOK" ToolTip="Save the options and close the dialog." Content="OK" IsDefault="True" Style="{StaticResource DialogAccentButton}"/>
+   <Button x:Name="btnCancel" ToolTip="Close the dialog and discard the changes." Content="Cancel" IsCancel="True" Style="{StaticResource DialogButton}"/>
   </StackPanel></Border>
  </Grid>
 </Controls:MetroWindow>
@@ -132,7 +132,7 @@ function Show-PasOptionsDialog {
     if ($script:Site.Active) {
         # The launcher chooses the site (Q-112f). The field shows it and does not change it.
         $txtSite.IsReadOnly = $true
-        $txtSite.ToolTip = 'The site is chosen in the AppPackager Suite launcher. Restart this tool after you change it.'
+        $txtSite.ToolTip = 'Change the site in the AppPackager Suite launcher, then restart this tool.'
     }
     [void]$connection.Children.Add($txtSite)
     [void]$connection.Children.Add((New-PasOptionsText 'SMS Provider' 14 -Bold -Margin '0,10,0,2'))
@@ -143,7 +143,7 @@ function Show-PasOptionsDialog {
 
     $scripts = [Windows.Controls.StackPanel]::new()
     [void]$scripts.Children.Add((New-PasOptionsText 'Run Scripts' 18 -Weight SemiBold -Margin '0,0,0,12'))
-    $chkApprove = [Windows.Controls.CheckBox]::new(); $chkApprove.Content = 'Approve scripts after submission'; $chkApprove.ToolTip = 'Approve each script that you submit. The site must let you approve your own scripts.'; $chkApprove.IsChecked = [bool]$script:prefs.ApproveAfterSubmit; [Windows.Automation.AutomationProperties]::SetAutomationId($chkApprove, 'chkApproveAfterSubmit')
+    $chkApprove = [Windows.Controls.CheckBox]::new(); $chkApprove.Content = 'Approve scripts after submission'; $chkApprove.ToolTip = 'Approve each script after submission, if the site allows self-approval.'; $chkApprove.IsChecked = [bool]$script:prefs.ApproveAfterSubmit; [Windows.Automation.AutomationProperties]::SetAutomationId($chkApprove, 'chkApproveAfterSubmit')
     [void]$scripts.Children.Add($chkApprove)
     [void]$scripts.Children.Add((New-PasOptionsText 'Configuration Manager decides. By default, the site requires a second approver, and the author cannot approve. Microsoft recommends allowing authors to approve their own scripts only in a lab. When the site refuses, the script stays waiting for approval and the status line shows the reason.' 11 -Margin '0,10,0,0' -Muted))
 

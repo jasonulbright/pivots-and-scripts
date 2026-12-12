@@ -111,21 +111,21 @@ function Show-PasScriptsDialog {
   <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
    <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
     <Button x:Name="btnRefresh" ToolTip="Reload the list of scripts from the site." Content="Refresh" Style="{StaticResource DialogButton}"/>
-    <Button x:Name="btnUse" ToolTip="Put the GUID of the selected script in the Script GUID box and close this window." Content="Use GUID" Style="{StaticResource DialogButton}"/>
+    <Button x:Name="btnUse" ToolTip="Copy the GUID of the selected script to the Script GUID box." Content="Use GUID" Style="{StaticResource DialogButton}"/>
     <Button x:Name="btnApprove" ToolTip="Approve the selected script after you confirm, with the optional comment." Content="Approve" Style="{StaticResource DialogButton}"/>
     <Button x:Name="btnDeny" ToolTip="Deny the selected script after you confirm, with the optional comment." Content="Deny" Style="{StaticResource DialogButton}"/>
     <Button x:Name="btnRemove" ToolTip="Remove the selected script from the site after you confirm; this cannot be undone." Content="Remove" Style="{StaticResource DialogButton}"/>
    </StackPanel>
    <TextBox x:Name="comment" ToolTip="Enter an optional comment to send with an approval or a denial." Margin="3" Controls:TextBoxHelper.Watermark="Approval or denial comment"/>
   </DockPanel>
-  <DataGrid x:Name="grid" Style="{StaticResource ThemedDataGridStyle}" ColumnHeaderStyle="{StaticResource GridHeaderStyle}" CellStyle="{StaticResource GridCellStyle}" IsReadOnly="True" AutoGenerateColumns="False" SelectionMode="Single" CanUserAddRows="False">
+  <DataGrid x:Name="grid" ToolTip="This grid lists the scripts of Run Scripts on this site, with their state and approver." Style="{StaticResource ThemedDataGridStyle}" ColumnHeaderStyle="{StaticResource GridHeaderStyle}" CellStyle="{StaticResource GridCellStyle}" IsReadOnly="True" AutoGenerateColumns="False" SelectionMode="Single" CanUserAddRows="False">
    <DataGrid.Columns>
     <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*" MinWidth="200"/>
     <DataGridTextColumn Header="State" Binding="{Binding State}" Width="Auto"/>
     <DataGridTextColumn Header="Author" Binding="{Binding Author}" Width="Auto"/>
     <DataGridTextColumn Header="Approver" Binding="{Binding Approver}" Width="Auto"/>
     <DataGridTextColumn Header="Last Updated" Binding="{Binding LastUpdated}" Width="Auto"/>
-    <DataGridTextColumn Header="GUID" Binding="{Binding ScriptGuid}" Width="Auto"/>
+    <DataGridTextColumn Header="GUID" Binding="{Binding ScriptGuid}" Width="Auto"><DataGridTextColumn.HeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource GridHeaderStyle}"><Setter Property="ToolTip" Value="This column shows the GUID of the script in Run Scripts."/></Style></DataGridTextColumn.HeaderStyle></DataGridTextColumn>
    </DataGrid.Columns>
   </DataGrid>
  </DockPanel>
