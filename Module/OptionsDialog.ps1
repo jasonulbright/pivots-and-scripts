@@ -134,6 +134,9 @@ function Show-PasOptionsDialog {
         $txtSite.IsReadOnly = $true
         $txtSite.ToolTip = 'Change the site in the AppPackager Suite launcher, then restart this tool.'
     }
+    else {
+        $txtSite.ToolTip = 'The three-character site code of the ConfigMgr site.'
+    }
     [void]$connection.Children.Add($txtSite)
     [void]$connection.Children.Add((New-PasOptionsText 'SMS Provider' 14 -Bold -Margin '0,10,0,2'))
     $txtProvider = [Windows.Controls.TextBox]::new(); $txtProvider.Text = $script:prefs.SMSProvider; $txtProvider.ToolTip = 'The FQDN of the server that runs the SMS Provider of the site.'; $txtProvider.Height = 28; [Windows.Automation.AutomationProperties]::SetAutomationId($txtProvider, 'txtSmsProvider')

@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- Show a tooltip on the site code box in Options.
+
 ## [2026.12.12.0026] - 2026-12-12
 
 ## 1 change: an updated shared library
