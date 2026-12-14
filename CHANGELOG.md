@@ -1,10 +1,16 @@
 # Changelog
 
-## [Unreleased]
+## [2026.12.14.0027] - 2026-12-14
+
+## A tooltip on the site code box
 
 ### Added
 
 - Show a tooltip on the site code box in Options.
+
+### Changed
+
+- Retake the guide images with the current application.
 
 ## [2026.12.12.0026] - 2026-12-12
 
