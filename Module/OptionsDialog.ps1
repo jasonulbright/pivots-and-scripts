@@ -146,7 +146,7 @@ function Show-PasOptionsDialog {
 
     $scripts = [Windows.Controls.StackPanel]::new()
     [void]$scripts.Children.Add((New-PasOptionsText 'Run Scripts' 18 -Weight SemiBold -Margin '0,0,0,12'))
-    $chkApprove = [Windows.Controls.CheckBox]::new(); $chkApprove.Content = 'Approve scripts after submission'; $chkApprove.ToolTip = 'Approve each script after submission, if the site allows self-approval.'; $chkApprove.IsChecked = [bool]$script:prefs.ApproveAfterSubmit; [Windows.Automation.AutomationProperties]::SetAutomationId($chkApprove, 'chkApproveAfterSubmit')
+    $chkApprove = [Windows.Controls.CheckBox]::new(); $chkApprove.Content = 'Approve Scripts After Submission'; $chkApprove.ToolTip = 'Approve each script after submission, if the site allows self-approval.'; $chkApprove.IsChecked = [bool]$script:prefs.ApproveAfterSubmit; [Windows.Automation.AutomationProperties]::SetAutomationId($chkApprove, 'chkApproveAfterSubmit')
     [void]$scripts.Children.Add($chkApprove)
     [void]$scripts.Children.Add((New-PasOptionsText 'Configuration Manager decides. By default, the site requires a second approver, and the author cannot approve. Microsoft recommends allowing authors to approve their own scripts only in a lab. When the site refuses, the script stays waiting for approval and the status line shows the reason.' 11 -Margin '0,10,0,0' -Muted))
 

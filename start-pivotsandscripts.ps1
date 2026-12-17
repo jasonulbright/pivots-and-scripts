@@ -65,7 +65,14 @@ function Update-Library {
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification='Refills the in-window library list only.')]
     param()
     $folder=if($script:mode -eq 'Pivot'){'Pivots'}else{'Scripts'}
-    $items=@(Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot ('Library\'+$folder)) -File | Where-Object { $_.BaseName.IndexOf($ui.libraryFilter.Text,[StringComparison]::OrdinalIgnoreCase) -ge 0 })
+    # D-103: the list shows the shipped files in Title Case. The files keep their names, so a library folder from an earlier version has no duplicates. A file that is not in this map shows its own name.
+    $shown=@{'BIOS and serial'='BIOS and Serial';'Free disk'='Free Disk';'Installed software'='Installed Software';'Logged on users'='Logged on Users';'Operating system'='Operating System';'Client version'='Client Version';'Pending reboot'='Pending Reboot';'Service state'='Service State'}
+    $items=@(Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot ('Library\'+$folder)) -File | ForEach-Object {
+        $label=if($shown.ContainsKey($_.BaseName)){$shown[$_.BaseName]}else{$_.BaseName}
+        $entry=[pscustomobject]@{Name=$_.Name;BaseName=$label;FileBaseName=$_.BaseName;FullName=$_.FullName}
+        $entry|Add-Member -MemberType ScriptMethod -Name ToString -Value {$this.BaseName} -Force
+        $entry
+    } | Where-Object { $_.BaseName.IndexOf($ui.libraryFilter.Text,[StringComparison]::OrdinalIgnoreCase) -ge 0 -or $_.FileBaseName.IndexOf($ui.libraryFilter.Text,[StringComparison]::OrdinalIgnoreCase) -ge 0 })
     $ui.library.ItemsSource=$items
 }
 function Set-PasHighlighting {
@@ -182,7 +189,7 @@ $timer.Add_Tick({
     $item=$null;$changed=$false
     while($script:work.Queue.TryDequeue([ref]$item)){
         switch($item.Kind){
-            'Targets' {$script:targets=@($item.Value.Targets);$script:targetCollectionId=[string]$item.Value.CollectionID;$script:resolvedConnection=$script:prefs.SiteCode+'|'+$script:prefs.SMSProvider;$ui.targetSummary.Text=('Matched: {0} | Active: {1} | Not clients: {2} | Unknown: {3}' -f $script:targets.Count,@($script:targets|Where-Object Active).Count,@($script:targets|Where-Object {-not $_.Client}).Count,@($item.Value.Unknown).Count);$ui.status.Text=if(@($item.Value.Unknown).Count){'Unmatched: '+($item.Value.Unknown -join ', ')}else{'Target snapshot ready.'};$script:states=New-PasDeviceTable $script:targets;$changed=$true}
+            'Targets' {$script:targets=@($item.Value.Targets);$script:targetCollectionId=[string]$item.Value.CollectionID;$script:resolvedConnection=$script:prefs.SiteCode+'|'+$script:prefs.SMSProvider;$ui.targetSummary.Text=('Matched: {0} | Active: {1} | Not Clients: {2} | Unknown: {3}' -f $script:targets.Count,@($script:targets|Where-Object Active).Count,@($script:targets|Where-Object {-not $_.Client}).Count,@($item.Value.Unknown).Count);$ui.status.Text=if(@($item.Value.Unknown).Count){'Unmatched: '+($item.Value.Unknown -join ', ')}else{'Target snapshot ready.'};$script:states=New-PasDeviceTable $script:targets;$changed=$true}
             'Submitted' {$ui.scriptGuid.Text=$item.Value.Guid;$script:submitted[$item.Value.Guid]=$item.Value.Hash;$ui.status.Text=Get-PasSubmittedMessage -Guid $item.Value.Guid -Parameters $item.Value.Parameters -Approved ([bool]$item.Value.Approved) -ApprovalError ([string]$item.Value.ApprovalError)}
             'Scripts' {$script:siteScripts=@($item.Value);if($script:scriptsGrid){$script:scriptsGrid.ItemsSource=$script:siteScripts};$ui.status.Text=[string]$script:siteScripts.Count+' scripts on the site.'}
             'ScriptChanged' {$ui.status.Text='Script '+$item.Value.ScriptGuid+': '+$item.Value.State+'.'}
@@ -234,14 +241,14 @@ $ui.editor.Add_PreviewKeyDown({param($s,$e)
     }
 })
 $ui.btnCheck.Add_Click({try{if($script:mode -eq 'Script'){$params=@(Get-PasParameters $ui.editor.Text);$ui.status.Text='PowerShell syntax valid. '+$params.Count+' parameters.'}else{$ui.status.Text='CMPivot syntax is validated by Configuration Manager at submission. Ctrl+Space shows starter entities and operators.'}}catch{Show-PasError $_}})
-$ui.btnOpen.Add_Click({try{$path=Get-PasFilePath 'Queries and scripts|*.cmpivot;*.kql;*.ps1|All files|*.*';if($path){Set-PasMode $(if([IO.Path]::GetExtension($path) -eq '.ps1'){'Script'}else{'Pivot'});$ui.editor.Text=[IO.File]::ReadAllText($path)}}catch{Show-PasError $_}})
+$ui.btnOpen.Add_Click({try{$path=Get-PasFilePath 'Queries and Scripts|*.cmpivot;*.kql;*.ps1|All Files|*.*';if($path){Set-PasMode $(if([IO.Path]::GetExtension($path) -eq '.ps1'){'Script'}else{'Pivot'});$ui.editor.Text=[IO.File]::ReadAllText($path)}}catch{Show-PasError $_}})
 $ui.btnSave.Add_Click({try{$filter=if($script:mode -eq 'Script'){'PowerShell|*.ps1'}else{'CMPivot|*.cmpivot'};$path=Get-PasFilePath $filter -Save;if($path){[IO.File]::WriteAllText($path,$ui.editor.Text,[Text.UTF8Encoding]::new($true));Update-Library}}catch{Show-PasError $_}})
 $ui.btnConnect.Add_Click({try{Start-PasWork 'Connect'}catch{Show-PasError $_}})
 $ui.btnResolve.Add_Click({try{Start-PasWork 'Resolve'}catch{Show-PasError $_}})
 $ui.targetInput.Add_TextChanged({$script:targets=@();$script:targetCollectionId='';$ui.targetSummary.Text='Targets changed. Select Resolve Targets again.'})
 $ui.targetKind.Add_SelectionChanged({$script:targets=@();$script:targetCollectionId='';$ui.targetSummary.Text='Target mode changed. Select Resolve Targets again.'})
 $ui.btnTargets.Add_Click({$ui.resultTabs.SelectedIndex=1})
-$ui.btnImport.Add_Click({try{$path=Get-PasFilePath 'Device lists|*.txt;*.csv';if($path){$text=if([IO.Path]::GetExtension($path) -eq '.csv'){$csv=@(Import-Csv -LiteralPath $path);if($csv.Count -and -not $csv[0].PSObject.Properties['Device']){throw 'CSV requires a Device column.'};($csv.Device -join "`r`n")}else{[IO.File]::ReadAllText($path)};$ui.targetKind.SelectedIndex=3;$ui.targetInput.Text=$text}}catch{Show-PasError $_}})
+$ui.btnImport.Add_Click({try{$path=Get-PasFilePath 'Device Lists|*.txt;*.csv';if($path){$text=if([IO.Path]::GetExtension($path) -eq '.csv'){$csv=@(Import-Csv -LiteralPath $path);if($csv.Count -and -not $csv[0].PSObject.Properties['Device']){throw 'CSV requires a Device column.'};($csv.Device -join "`r`n")}else{[IO.File]::ReadAllText($path)};$ui.targetKind.SelectedIndex=3;$ui.targetInput.Text=$text}}catch{Show-PasError $_}})
 $ui.btnRun.Add_Click({try{Start-PasWork 'Run'}catch{Show-PasError $_}})
 $ui.btnStop.Add_Click({if($script:work){$script:work.Control.Stop=$true;$script:work.Stopped=$true;$ui.status.Text='Stopping local waiting. Operations already sent may continue on clients.'}})
 $ui.btnSubmit.Add_Click({try{$params=@(Get-PasParameters $ui.editor.Text);Assert-PasScriptParameters $params;$names=if($params.Count){"`n`nParameters stored with the script: "+(($params|ForEach-Object{'{0} ({1})' -f $_.Name,$_.SiteType.Split('.')[-1]}) -join ', ')}else{''};if(Show-ConfirmDialog -Title 'Create ConfigMgr Script' -Message ("Create a managed script from the editor text? It will require the approval configured by your site."+$names) -Owner $window){Start-PasWork 'Submit'}}catch{Show-PasError $_}})

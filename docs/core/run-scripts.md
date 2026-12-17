@@ -91,7 +91,7 @@ The light theme shows the same view. The light theme and the dark theme differ i
 | **Parameters** | Sets the values that the run sends. |
 | **Site Scripts** | Lists, approves, denies or removes site scripts. |
 | **Run Approved Script** | Runs the approved script on the targets. |
-| **Options > Run Scripts > Approve scripts after submission** | Approves each new script right after **Submit Script for Approval**. See [Options dialog](options.md). |
+| **Options > Run Scripts > Approve Scripts After Submission** | Approves each new script right after **Submit Script for Approval**. See [Options dialog](options.md). |
 
 ## Limits
 

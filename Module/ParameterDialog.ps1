@@ -108,7 +108,7 @@ function Show-PasParameterDialog {
     $reuse=$script:parameterKey -eq (Get-PasParameterKey)
     foreach($p in $definitions){
         $label=[Windows.Controls.TextBlock]::new()
-        $label.Text=$p.Name+' ('+$p.Type.Split('.')[-1]+')'+$(if($p.Mandatory){', required'}else{''})+$(if(-not $p.SiteType){', not supported by Run Scripts'}else{''})
+        $label.Text=$p.Name+' ('+$p.Type.Split('.')[-1]+')'+$(if($p.Mandatory){', Required'}else{''})+$(if(-not $p.SiteType){', Not Supported by Run Scripts'}else{''})
         $label.FontWeight=[Windows.FontWeights]::Bold;$label.Margin='0,8,0,4';$panel.Children.Add($label)|Out-Null
         $value=if($reuse -and $script:parameters.ContainsKey($p.Name)){$script:parameters[$p.Name]}else{$p.DefaultLiteral}
         if(@($p.Choices).Count){$control=[Windows.Controls.ComboBox]::new();$control.SetResourceReference([Windows.Controls.ItemsControl]::ItemContainerStyleProperty,'ThemedComboBoxItemStyle');$control.ItemsSource=@($p.Choices);$control.SelectedItem=[string]$value}

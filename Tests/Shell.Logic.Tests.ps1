@@ -202,7 +202,27 @@ Describe 'Update-Library' {
         $script:mode = 'Pivot'
         $ui.libraryFilter.Text = 'DISK'
         & $script:RunLibrary $script:LibText
-        @($ui.library.ItemsSource | ForEach-Object BaseName) | Should -Be @('Free disk')
+        @($ui.library.ItemsSource | ForEach-Object BaseName) | Should -Be @('Free Disk')
+    }
+    It 'shows the shipped files of an old library folder in Title Case, once each, and opens the old file (D-103)' {
+        $root = Join-Path $TestDrive 'oldapp'
+        $folder = Join-Path $root 'Library\Pivots'
+        New-Item -ItemType Directory -Path $folder -Force | Out-Null
+        foreach ($name in 'Free disk', 'Operating system', 'Logged on users', 'My own query', 'Processes') { [IO.File]::WriteAllText((Join-Path $folder ($name + '.cmpivot')), ('text of ' + $name)) }
+        $script:mode = 'Pivot'
+        $ui.libraryFilter.Text = ''
+        $text = $script:LibText.Replace("'" + ($script:AppRoot -replace "'", "''") + "'", "'" + ($root -replace "'", "''") + "'")
+        & $script:RunLibrary $text
+        $shown = @($ui.library.ItemsSource | ForEach-Object BaseName)
+        $shown | Should -Be @('Free Disk', 'Logged on Users', 'My own query', 'Operating System', 'Processes')
+        @($ui.library.ItemsSource | ForEach-Object Name) | Should -Be @('Free disk.cmpivot', 'Logged on users.cmpivot', 'My own query.cmpivot', 'Operating system.cmpivot', 'Processes.cmpivot')
+        @($ui.library.ItemsSource | ForEach-Object { $_.ToString() }) | Should -Be $shown
+        # The old file name still finds the entry, and the entry opens the old file.
+        $ui.libraryFilter.Text = 'free disk'
+        & $script:RunLibrary $text
+        @($ui.library.ItemsSource).Count | Should -Be 1
+        [IO.File]::ReadAllText(@($ui.library.ItemsSource)[0].FullName) | Should -Be 'text of Free disk'
+        $ui.libraryFilter.Text = ''
     }
     It 'treats filter characters as plain text: <Filter>' -ForEach @(
         @{ Filter = '*' }, @{ Filter = '[' }, @{ Filter = '.*' }, @{ Filter = '%' }
@@ -561,7 +581,7 @@ Describe 'Start-PasWork other actions' {
         $script:targets.Count | Should -Be 2
         $script:targetCollectionId | Should -Be 'SMS00001'
         $script:resolvedConnection | Should -Be 'MCM|cm01.contoso.com'
-        $ui.targetSummary.Text | Should -Be 'Matched: 2 | Active: 1 | Not clients: 1 | Unknown: 1'
+        $ui.targetSummary.Text | Should -Be 'Matched: 2 | Active: 1 | Not Clients: 1 | Unknown: 1'
         $ui.status.Text | Should -Be 'Unmatched: ghost'
         $script:states.Count | Should -Be 2
     }
@@ -751,6 +771,24 @@ Describe 'Session buttons' {
         $ui.editor.Text | Should -Be 'OS | take 1'
         $ui.targetSummary.Text | Should -Be 'Historical session opened. Resolve fresh targets before running.'
         $script:targets.Count | Should -Be 0
+    }
+    It 'opens a session file that an earlier version saved, and keeps its state values, mode values and column names as they are (D-103)' {
+        # The text of this file is the format of the version before the Title Case change. The values are data, not labels.
+        $json = '{"SchemaVersion":1,"ID":"3f2c1d9e-0a4b-4c6d-8e7f-112233445566","Created":"2026-12-01T10:00:00.0000000Z","Steps":[{"Number":1,"Mode":"Script","Started":"2026-12-01T10:00:01.0000000Z","State":"Stopped waiting","TargetCount":1,"ResultCount":0,"Text":"param()","Results":[],"Devices":[{"Device":"PC-11","ResourceID":11,"State":"Stopped waiting","Detail":"The operation was sent and can still run on the device."}],"Raw":[]},{"Number":2,"Mode":"Pivot","Started":"2026-12-01T10:05:00.0000000Z","State":"Completed with errors","TargetCount":2,"ResultCount":1,"Text":"Disk | take 1","Results":[{"Device":"PC-11","Free space":42,"TargetResourceID":11}],"Devices":[{"Device":"PC-11","ResourceID":11,"State":"Response received","Detail":""},{"Device":"PC-12","ResourceID":12,"State":"Not a client","Detail":"The device has no Configuration Manager client."}],"Raw":[]}]}'
+        $script:PathAnswer = Join-Path $TestDrive 'old-format.json'
+        [IO.File]::WriteAllText($script:PathAnswer, $json)
+        Invoke-Handler 'btnHistory.Add_Click'
+        $script:Shown.Count | Should -Be 0
+        $script:session.ID | Should -Be '3f2c1d9e-0a4b-4c6d-8e7f-112233445566'
+        @($script:session.Steps)[0].State | Should -BeExactly 'Stopped waiting'
+        $script:step.Mode | Should -BeExactly 'Pivot'
+        $script:step.State | Should -BeExactly 'Completed with errors'
+        $script:states['11'].State | Should -BeExactly 'Response received'
+        $script:states['12'].State | Should -BeExactly 'Not a client'
+        $script:rows.Count | Should -Be 1
+        $script:rows[0].PSObject.Properties.Name | Should -Contain 'Free space'
+        $script:rows[0].'Free space' | Should -Be 42
+        $ui.editor.Text | Should -Be 'Disk | take 1'
     }
     It 'opens a saved session without steps' {
         $session = [pscustomobject]@{ SchemaVersion = 1; ID = [guid]::NewGuid().ToString(); Created = 'c'; Steps = @() }
@@ -1008,7 +1046,7 @@ Describe 'Timer tick' {
         $script:rawRecords.Count | Should -Be 1
         $ui.raw.Text | Should -Match '"Phase":\s+"Result"'
         $ui.status.Text | Should -Be 'Script G: Approved.'
-        $ui.targetSummary.Text | Should -Be 'Matched: 1 | Active: 1 | Not clients: 0 | Unknown: 2'
+        $ui.targetSummary.Text | Should -Be 'Matched: 1 | Active: 1 | Not Clients: 0 | Unknown: 2'
     }
     It 'shows the submitted script: GUID, hash and status text' {
         $script:work.Queue.Enqueue([pscustomobject]@{ Kind = 'Submitted'; Value = [pscustomobject]@{ Guid = 'GUID-1'; Hash = 'h1'; Parameters = @('A'); Approved = $true; ApprovalError = '' } })

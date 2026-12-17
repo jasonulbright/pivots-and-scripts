@@ -82,14 +82,14 @@ Section 'import list' {
     Pick-Kind 'Device'; Set-Text (Get-El $win 'targetInput') 'CLIENT01'; Invoke-El (Get-El $win 'btnResolve'); Idle
 }
 Section 'library and editor' {
-    Open-Library 'Operating system.cmpivot'; Shot $win 'pivot-library-open'
+    Open-Library 'Operating System'; Shot $win 'pivot-library-open'
     Set-Text (Get-El $win 'libraryFilter') 'disk'; Start-Sleep -Seconds 1; Shot $win 'library-filter'; Set-Text (Get-El $win 'libraryFilter') ''
     Invoke-El (Get-El $win 'btnCheck'); Start-Sleep -Seconds 1; Shot $win 'pivot-check-syntax'
     Set-Text (Get-El $win 'findText') 'Caption'; Invoke-El (Get-El $win 'btnFind'); Start-Sleep -Milliseconds 700; Shot $win 'editor-find'
     Set-Text (Get-El $win 'findText') ''
 }
 Section 'run cmpivot' {
-    Open-Library 'Operating system.cmpivot'
+    Open-Library 'Operating System'
     Invoke-El (Get-El $win 'btnRun'); Answer 'confirm-run-cmpivot' 'btnNo'
     Log ('status after No: ' + (Status)); Shot $win 'run-cancelled'
     # Send the query only to the one resolved device. Stop when the snapshot is anything else.
@@ -127,7 +127,7 @@ Section 'selection without rows' {
 Section 'script view' {
     Pick-Kind 'Device'; Set-Text (Get-El $win 'targetInput') 'CLIENT01'; Invoke-El (Get-El $win 'btnResolve'); Idle
     Invoke-El (Get-El $win 'btnScript'); Start-Sleep -Seconds 2; Shot $win 'script-start'
-    Open-Library 'Service state.ps1'; Shot $win 'script-library-open'
+    Open-Library 'Service State'; Shot $win 'script-library-open'
     Invoke-El (Get-El $win 'btnCheck'); Start-Sleep -Seconds 1; Shot $win 'script-check-syntax'
     Invoke-El (Get-El $win 'btnParameters'); Answer 'dialog-parameters' 'Close'
     Invoke-El (Get-El $win 'btnSubmit'); Answer 'confirm-submit-script' 'btnNo'

@@ -72,7 +72,7 @@ Run Scripts executes only scripts that Configuration Manager has approved. Confi
 4. **Parameters** shows a field for each parameter, with its default value.
 5. **Run Approved Script** lists the script GUID and the parameter values, then runs the approved site script on the targets. The editor text is not sent; changes after submission need a new submission and approval.
 
-**Options > Run Scripts > Approve scripts after submission** approves each new script right after **Submit Script for Approval**. It is off by default. It works only where the site lets authors approve their own scripts; Microsoft recommends that setting only in a lab. When the site refuses, the script stays waiting for approval and the status line shows the reason.
+**Options > Run Scripts > Approve Scripts After Submission** approves each new script right after **Submit Script for Approval**. It is off by default. It works only where the site lets authors approve their own scripts; Microsoft recommends that setting only in a lab. When the site refuses, the script stays waiting for approval and the status line shows the reason.
 
 Parameter rules, from the Run Scripts feature:
 
