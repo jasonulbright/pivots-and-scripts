@@ -4,7 +4,7 @@
 
 ### Changed
 
-- Write the library entries, the file dialog filters, the Approve Scripts After Submission check box, the target summary labels and the script parameter labels in Title Case. Saved sessions, saved options and the files of the library folder do not change.
+- Show the library entries of the shipped files, the file dialog filters, the Approve Scripts After Submission check box, the target summary labels and the script parameter labels in Title Case. Saved sessions, saved options and the names of the library files do not change.
 
 ## [2026.12.14.0027] - 2026-12-14
 

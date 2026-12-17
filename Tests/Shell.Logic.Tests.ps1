@@ -192,7 +192,7 @@ Describe 'Update-Library' {
         $script:mode = 'Pivot'
         & $script:RunLibrary $script:LibText
         $names = @($ui.library.ItemsSource | ForEach-Object Name)
-        $names | Should -Contain 'Free Disk.cmpivot'
+        $names | Should -Contain 'Free disk.cmpivot'
         @($names | Where-Object { $_ -notlike '*.cmpivot' }).Count | Should -Be 0
         $script:mode = 'Script'
         & $script:RunLibrary $script:LibText
@@ -203,6 +203,26 @@ Describe 'Update-Library' {
         $ui.libraryFilter.Text = 'DISK'
         & $script:RunLibrary $script:LibText
         @($ui.library.ItemsSource | ForEach-Object BaseName) | Should -Be @('Free Disk')
+    }
+    It 'shows the shipped files of an old library folder in Title Case, once each, and opens the old file (D-103)' {
+        $root = Join-Path $TestDrive 'oldapp'
+        $folder = Join-Path $root 'Library\Pivots'
+        New-Item -ItemType Directory -Path $folder -Force | Out-Null
+        foreach ($name in 'Free disk', 'Operating system', 'Logged on users', 'My own query', 'Processes') { [IO.File]::WriteAllText((Join-Path $folder ($name + '.cmpivot')), ('text of ' + $name)) }
+        $script:mode = 'Pivot'
+        $ui.libraryFilter.Text = ''
+        $text = $script:LibText.Replace("'" + ($script:AppRoot -replace "'", "''") + "'", "'" + ($root -replace "'", "''") + "'")
+        & $script:RunLibrary $text
+        $shown = @($ui.library.ItemsSource | ForEach-Object BaseName)
+        $shown | Should -Be @('Free Disk', 'Logged on Users', 'My own query', 'Operating System', 'Processes')
+        @($ui.library.ItemsSource | ForEach-Object Name) | Should -Be @('Free disk.cmpivot', 'Logged on users.cmpivot', 'My own query.cmpivot', 'Operating system.cmpivot', 'Processes.cmpivot')
+        @($ui.library.ItemsSource | ForEach-Object { $_.ToString() }) | Should -Be $shown
+        # The old file name still finds the entry, and the entry opens the old file.
+        $ui.libraryFilter.Text = 'free disk'
+        & $script:RunLibrary $text
+        @($ui.library.ItemsSource).Count | Should -Be 1
+        [IO.File]::ReadAllText(@($ui.library.ItemsSource)[0].FullName) | Should -Be 'text of Free disk'
+        $ui.libraryFilter.Text = ''
     }
     It 'treats filter characters as plain text: <Filter>' -ForEach @(
         @{ Filter = '*' }, @{ Filter = '[' }, @{ Filter = '.*' }, @{ Filter = '%' }
@@ -909,7 +929,7 @@ Describe 'Open, save and import buttons' {
         $ui.targetInput.Text | Should -Be ''
     }
     It 'opens a library file on double click' {
-        $ui.library.SelectedItem = Get-Item -LiteralPath (Join-Path $script:AppRoot 'Library\Pivots\Free Disk.cmpivot')
+        $ui.library.SelectedItem = Get-Item -LiteralPath (Join-Path $script:AppRoot 'Library\Pivots\Free disk.cmpivot')
         Invoke-Handler 'library.Add_MouseDoubleClick'
         $ui.editor.Text | Should -Be ([IO.File]::ReadAllText($ui.library.SelectedItem.FullName))
     }

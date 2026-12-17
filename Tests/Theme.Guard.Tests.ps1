@@ -789,10 +789,22 @@ Describe 'Titles that the script builds in code are in Title Case (d, D-103)' {
         @($arrLabel | Where-Object { -not (Test-TitleCase $_) }) | Should -BeNullOrEmpty
     }
 
-    It 'has Title Case in the name of every file of the library that the sidebar lists' {
+    It 'shows every shipped library file in Title Case, and the files keep their names' {
+        $objAst = [System.Management.Automation.Language.Parser]::ParseFile($script:strShellPath, [ref]$null, [ref]$null)
+        $objFunction = $objAst.Find({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq 'Update-Library' }, $true)
+        $arrMap = @($objFunction.FindAll({ param($n) $n -is [System.Management.Automation.Language.HashtableAst] }, $true))
+        $arrMap.Count | Should -Be 1
+        $arrPair = @($arrMap[0].KeyValuePairs | ForEach-Object { [pscustomobject]@{ File = [string]$_.Item1.Value; Shown = [string]$_.Item2.Value } })
         $arrFile = @(Get-ChildItem -LiteralPath (Join-Path -Path $script:strRepoRoot -ChildPath 'Library') -File -Recurse)
         $arrFile.Count | Should -BeGreaterOrEqual 11
-        @($arrFile | Where-Object { -not (Test-TitleCase $_.BaseName) } | ForEach-Object { $_.Name }) | Should -BeNullOrEmpty
+        $arrBad = foreach ($objFile in $arrFile) {
+            $objPair = @($arrPair | Where-Object { $_.File -eq $objFile.BaseName })
+            $strShown = if ($objPair.Count) { $objPair[0].Shown } else { $objFile.BaseName }
+            if (-not (Test-TitleCase $strShown)) { $objFile.Name }
+        }
+        @($arrBad) | Should -BeNullOrEmpty
+        @($arrPair | Where-Object { $_.File -ne $_.Shown -and $_.File -ine $_.Shown }).Count | Should -Be 0 -Because 'a shown name differs from the file name in case only'
+        @($arrPair | Where-Object { $arrFile.BaseName -notcontains $_.File }).Count | Should -Be 0 -Because 'every mapped name is a shipped file'
     }
 }
 
