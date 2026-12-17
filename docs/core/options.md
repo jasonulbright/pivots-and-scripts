@@ -37,7 +37,7 @@ With no site chosen, a value that you saved wins. The suite launcher fills an em
 ### Set the approval rule
 
 1. Select **Run Scripts**.
-2. Select or clear **Approve scripts after submission**. The default is off.
+2. Select or clear **Approve Scripts After Submission**. The default is off.
 
 ![The Run Scripts page](../images/options-run-scripts.png)
 
@@ -75,7 +75,7 @@ The first start after an update copies the old sessions and the old connection i
 |---|---|---|
 | Site Code | The 3-character site code. Read-only when the launcher chose a site. | Empty |
 | SMS Provider | The host name of the SMS Provider, without a URL or a path. Saved with the site. | Empty |
-| Approve scripts after submission | Approves each new script right after **Submit Script for Approval**. | Off |
+| Approve Scripts After Submission | Approves each new script right after **Submit Script for Approval**. | Off |
 | Theme | Dark or light. The tool does not save it. | Dark |
 
 ## Limits

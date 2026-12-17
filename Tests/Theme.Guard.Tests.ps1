@@ -726,6 +726,76 @@ Describe 'Titles are in Title Case (d)' {
     }
 }
 
+Describe 'Titles that the script builds in code are in Title Case (d, D-103)' {
+    BeforeAll {
+        function Get-StringConstant {
+            param($Ast)
+            @($Ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.StringConstantExpressionAst] }, $true) | ForEach-Object { [string]$_.Value })
+        }
+    }
+
+    It 'recognizes the labels of the new classes' {
+        Test-TitleCase 'Not Clients' | Should -BeTrue
+        Test-TitleCase 'Queries and Scripts' | Should -BeTrue
+        Test-TitleCase 'All Files' | Should -BeTrue
+        Test-TitleCase 'Approve Scripts After Submission' | Should -BeTrue
+        Test-TitleCase 'Logged on Users' | Should -BeTrue
+        Test-TitleCase 'Not clients' | Should -BeFalse
+        Test-TitleCase 'All files' | Should -BeFalse
+        Test-TitleCase 'Approve scripts after submission' | Should -BeFalse
+        Test-TitleCase 'Free disk' | Should -BeFalse
+    }
+
+    It 'has Title Case in the description of every file dialog filter of the script' {
+        $objAst = [System.Management.Automation.Language.Parser]::ParseFile($script:strShellPath, [ref]$null, [ref]$null)
+        $arrFilter = @(Get-StringConstant -Ast $objAst | Where-Object { $_ -match '^[^|]+\|[^|]*\*\.[^|]*(\|[^|]+\|[^|]*)*$' })
+        $arrFilter.Count | Should -BeGreaterOrEqual 6
+        $arrBad = foreach ($strFilter in $arrFilter) {
+            $arrPart = @($strFilter -split '\|')
+            for ($intIndex = 0; $intIndex -lt $arrPart.Count; $intIndex += 2) { if (-not (Test-TitleCase $arrPart[$intIndex])) { $arrPart[$intIndex] } }
+        }
+        @($arrBad) | Should -BeNullOrEmpty
+    }
+
+    It 'has Title Case in every check box and every label that a dialog builds in code' {
+        $intChecked = 0
+        $arrBad = foreach ($strPath in $script:arrDialogPath) {
+            $objAst = [System.Management.Automation.Language.Parser]::ParseFile($strPath, [ref]$null, [ref]$null)
+            $arrAssign = @($objAst.FindAll({ param($n) $n -is [System.Management.Automation.Language.AssignmentStatementAst] -and $n.Left.Extent.Text -match '\.(Content|Header)$' }, $true))
+            foreach ($objAssign in $arrAssign) {
+                foreach ($strValue in (Get-StringConstant -Ast $objAssign.Right)) { $intChecked++; if (-not (Test-TitleCase $strValue)) { $strValue } }
+            }
+        }
+        $intChecked | Should -BeGreaterOrEqual 1
+        @($arrBad) | Should -BeNullOrEmpty
+    }
+
+    It 'has Title Case in the words that the label of a script parameter adds to its name' {
+        $strPath = Join-Path -Path $script:strRepoRoot -ChildPath 'Module\ParameterDialog.ps1'
+        $objAst = [System.Management.Automation.Language.Parser]::ParseFile($strPath, [ref]$null, [ref]$null)
+        $arrAssign = @($objAst.FindAll({ param($n) $n -is [System.Management.Automation.Language.AssignmentStatementAst] -and $n.Left.Extent.Text -eq '$label.Text' }, $true))
+        $arrAssign.Count | Should -Be 1
+        $arrWord = @(Get-StringConstant -Ast $arrAssign[0].Right | Where-Object { $_ -match ', ' })
+        $arrWord.Count | Should -Be 2
+        @($arrWord | Where-Object { -not (Test-TitleCase $_.TrimStart(', ')) }) | Should -BeNullOrEmpty
+    }
+
+    It 'has Title Case in every field label of the target summary line' {
+        $objAst = [System.Management.Automation.Language.Parser]::ParseFile($script:strShellPath, [ref]$null, [ref]$null)
+        $arrFormat = @(Get-StringConstant -Ast $objAst | Where-Object { $_ -match '^Matched: \{0\}' })
+        $arrFormat.Count | Should -BeGreaterOrEqual 1
+        $arrLabel = @([regex]::Matches($arrFormat[0], '(?:^|\| )([^|:]+): \{\d\}') | ForEach-Object { $_.Groups[1].Value })
+        $arrLabel.Count | Should -Be 4
+        @($arrLabel | Where-Object { -not (Test-TitleCase $_) }) | Should -BeNullOrEmpty
+    }
+
+    It 'has Title Case in the name of every file of the library that the sidebar lists' {
+        $arrFile = @(Get-ChildItem -LiteralPath (Join-Path -Path $script:strRepoRoot -ChildPath 'Library') -File -Recurse)
+        $arrFile.Count | Should -BeGreaterOrEqual 11
+        @($arrFile | Where-Object { -not (Test-TitleCase $_.BaseName) } | ForEach-Object { $_.Name }) | Should -BeNullOrEmpty
+    }
+}
+
 Describe 'No raw exception text in the window (e)' {
     It 'flags raw exception text that leaves the catch block (the check itself)' {
         @(Get-RawExceptionToUi -ScriptText 'try { 1 } catch { $ui.status.Text = $_.Exception.Message }').Count | Should -Be 1

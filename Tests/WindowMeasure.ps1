@@ -264,7 +264,7 @@ $script:MeasureFunctions = {
         param($Window)
         $rows = @()
         $list = $Window.FindName('library')
-        $list.ItemsSource = @([PSCustomObject]@{ BaseName = 'Disk space' }, [PSCustomObject]@{ BaseName = 'Operating system' })
+        $list.ItemsSource = @([PSCustomObject]@{ BaseName = 'Disk Space' }, [PSCustomObject]@{ BaseName = 'Operating System' })
         $list.SelectedIndex = 0; Wait-Layout $Window 3
         $item = $list.ItemContainerGenerator.ContainerFromIndex(0)
         $rows += [PSCustomObject]@{ Kind = 'SelectedListItem'; Name = 'library'; Ratio = (Get-TextRatioOf $item $Window); Min = 4.5 }
