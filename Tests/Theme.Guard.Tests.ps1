@@ -792,7 +792,7 @@ Describe 'Titles that the script builds in code are in Title Case (d, D-103)' {
     It 'shows every shipped library file in Title Case, and the files keep their names' {
         $objAst = [System.Management.Automation.Language.Parser]::ParseFile($script:strShellPath, [ref]$null, [ref]$null)
         $objFunction = $objAst.Find({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq 'Update-Library' }, $true)
-        $arrMap = @($objFunction.FindAll({ param($n) $n -is [System.Management.Automation.Language.HashtableAst] }, $true))
+        $arrMap = @($objFunction.FindAll({ param($n) $n -is [System.Management.Automation.Language.HashtableAst] -and $n.KeyValuePairs.Count -gt 3 }, $true))
         $arrMap.Count | Should -Be 1
         $arrPair = @($arrMap[0].KeyValuePairs | ForEach-Object { [pscustomobject]@{ File = [string]$_.Item1.Value; Shown = [string]$_.Item2.Value } })
         $arrFile = @(Get-ChildItem -LiteralPath (Join-Path -Path $script:strRepoRoot -ChildPath 'Library') -File -Recurse)
