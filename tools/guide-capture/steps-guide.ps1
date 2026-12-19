@@ -62,7 +62,7 @@ Section 'bad site code' {
     Invoke-El (Get-El $win 'btnOptions'); $d = Find-Last 'Options' 10; Set-Text (Get-El $d 'txtSiteCode') $Capture.SiteCode; Invoke-El (Get-El $d 'btnOK'); Start-Sleep -Seconds 1
 }
 Section 'connect' {
-    Invoke-El (Get-El $win 'btnConnect'); Start-Sleep -Seconds 2; Shot $win 'connect-running'; Idle
+    Invoke-El (Get-El $win 'btnConnect'); Idle
     Log ('status after connect: ' + (Status)); Shot $win 'connect-ok'
 }
 Section 'resolve' {
@@ -97,7 +97,7 @@ Section 'run cmpivot' {
     if ($summary -notmatch '^Matched: 1 \|') { throw ('The target snapshot is not one device: ' + $summary) }
     Invoke-El (Get-El $win 'btnRun'); Answer 'confirm-run-cmpivot-yes' 'btnYes'
     # Shoot while the device row still waits: a fast client answers within 2 seconds, so poll instead of a fixed sleep.
-    [void](Wait-Until { (Status) -match 'Working' -and $win.FindFirst('Descendants', (New-Object System.Windows.Automation.PropertyCondition($AE::NameProperty, 'Waiting'))) } 8)
+    if (-not (Wait-Until { (Status) -match 'Working' -and $win.FindFirst('Descendants', (New-Object System.Windows.Automation.PropertyCondition($AE::NameProperty, 'Waiting'))) } 8)) { throw 'The device row never showed Waiting.' }
     Shot $win 'run-working'
     Idle 240; Log ('status after run: ' + (Status)); Tab 'Results'; Shot $win 'results'
     Tab 'Devices'; Shot $win 'results-devices'; Tab 'Raw'; Shot $win 'results-raw'; Tab 'Pipeline'; Shot $win 'results-pipeline'; Tab 'Results'
@@ -118,6 +118,8 @@ Section 'run cmpivot' {
     Shot $g 'results-gridview'; $g.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close(); Start-Sleep -Seconds 1
 }
 Section 'session' {
+    # Check Syntax replaces the footer text that Copy PowerShell left, so the session pictures show a current status line.
+    Invoke-El (Get-El $win 'btnCheck'); Start-Sleep -Seconds 1
     Invoke-El (Get-El $win 'btnSaveSession'); File-Dialog (Join-Path $work 'session.json') 'dialog-save-session'; Start-Sleep -Seconds 1; Shot $win 'session-saved'
     Invoke-El (Get-El $win 'btnNewSession'); Start-Sleep -Seconds 1; Shot $win 'session-new'
     Invoke-El (Get-El $win 'btnHistory'); File-Dialog (Join-Path $work 'session.json') 'dialog-open-session'; Start-Sleep -Seconds 2; Shot $win 'session-opened'
