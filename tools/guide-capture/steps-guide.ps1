@@ -96,7 +96,9 @@ Section 'run cmpivot' {
     $summary = Get-ElText (Get-El $win 'targetSummary')
     if ($summary -notmatch '^Matched: 1 \|') { throw ('The target snapshot is not one device: ' + $summary) }
     Invoke-El (Get-El $win 'btnRun'); Answer 'confirm-run-cmpivot-yes' 'btnYes'
-    Start-Sleep -Seconds 2; Shot $win 'run-working'
+    # Shoot while the device row still waits: a fast client answers within 2 seconds, so poll instead of a fixed sleep.
+    [void](Wait-Until { (Status) -match 'Working' -and $win.FindFirst('Descendants', (New-Object System.Windows.Automation.PropertyCondition($AE::NameProperty, 'Waiting'))) } 8)
+    Shot $win 'run-working'
     Idle 240; Log ('status after run: ' + (Status)); Tab 'Results'; Shot $win 'results'
     Tab 'Devices'; Shot $win 'results-devices'; Tab 'Raw'; Shot $win 'results-raw'; Tab 'Pipeline'; Shot $win 'results-pipeline'; Tab 'Results'
     Set-Text (Get-El $win 'resultFilter') 'Windows'; Start-Sleep -Seconds 1; Shot $win 'results-filter'; Set-Text (Get-El $win 'resultFilter') ''
