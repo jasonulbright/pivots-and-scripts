@@ -57,8 +57,6 @@ The footer shows the values at the right end: `MCM` and `cm01.contoso.com`, as `
 
 1. Select **Test Connection**. The status line shows `Working...`.
 
-![The window while the test runs](images/connect-running.png)
-
 2. Wait for the status line to show `Connected to site MCM.`
 
 ![The window after a successful test](images/connect-ok.png)
