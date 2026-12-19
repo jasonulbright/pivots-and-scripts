@@ -2,9 +2,16 @@
 
 ## [Unreleased]
 
+## [2026.12.19.0028] - 2026-12-19
+
+## Library entries and parameter labels use Title Case
+
 ### Changed
 
-- Show the library entries of the shipped files, the file dialog filters, the Approve Scripts After Submission check box, the target summary labels and the script parameter labels in Title Case. Saved sessions, saved options and the names of the library files do not change.
+- Write library entries, file filters, target summary labels and script parameter labels in Title Case.
+- Write the Approve Scripts After Submission check box in Title Case.
+- Update the guide images.
+- Update the shared library.
 
 ## [2026.12.14.0027] - 2026-12-14
 
