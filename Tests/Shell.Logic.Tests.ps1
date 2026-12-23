@@ -673,18 +673,20 @@ Describe 'Export buttons' {
         $script:Shown[0].Message | Should -BeLike 'There are no results to *'
         $script:FilePrompts.Count | Should -Be 0
     }
-    It 'writes the CSV with a leading apostrophe on a value that a spreadsheet would run as a formula' {
+    It 'writes the CSV with a leading apostrophe on a value that a spreadsheet would run as a formula and keeps number text' {
         $script:PathAnswer = Join-Path $script:out 'r.csv'
         $ui.results.ItemsSource = @(
-            [pscustomobject]@{ A = '=cmd|"/c calc"!A1'; B = '+1'; C = '-2'; D = '@SUM(A1)'; E = "`tTab"; F = "`rCR"; G = 'safe'; H = 5; I = $null }
+            [pscustomobject]@{ A = '=cmd|"/c calc"!A1'; B = '+1'; C = '-2'; D = '@SUM(A1)'; E = "`tTab"; F = "`rCR"; G = 'safe'; H = 5; I = $null; J = '-cmd|x'; K = '+1+1' }
             [pscustomobject]@{ A = 'x=y'; B = ''; C = 'a-b'; D = 'name@host'; E = 'Tab'; F = 'CR'; G = "line1`nline2"; H = 6; I = 'v' })
         Invoke-Handler 'btnCsv.Add_Click'
         $script:Shown.Count | Should -Be 0
         $csv = @(Import-Csv -LiteralPath $script:PathAnswer)
         $csv.Count | Should -Be 2
         $csv[0].A | Should -Be "'=cmd|`"/c calc`"!A1"
-        $csv[0].B | Should -Be "'+1"
-        $csv[0].C | Should -Be "'-2"
+        $csv[0].B | Should -Be '+1'
+        $csv[0].K | Should -Be "'+1+1"
+        $csv[0].C | Should -Be '-2'
+        $csv[0].J | Should -Be "'-cmd|x"
         $csv[0].D | Should -Be "'@SUM(A1)"
         $csv[0].E | Should -Be "'`tTab"
         $csv[0].G | Should -Be 'safe'
@@ -695,6 +697,16 @@ Describe 'Export buttons' {
         $csv[1].G | Should -Be "line1`nline2"
         $script:FilePrompts[0].Save | Should -BeTrue
         $script:FilePrompts[0].Filter | Should -Be 'CSV|*.csv'
+    }
+    It 'writes a byte order mark and replaces an existing file in one step' {
+        $script:PathAnswer = Join-Path $script:out 'replace.csv'
+        Set-Content -LiteralPath $script:PathAnswer -Value 'old content' -Encoding ASCII
+        $ui.results.ItemsSource = @([pscustomobject]@{ A = 'new' })
+        Invoke-Handler 'btnCsv.Add_Click'
+        $bytes = [IO.File]::ReadAllBytes($script:PathAnswer)
+        ('{0:X2}{1:X2}{2:X2}' -f $bytes[0], $bytes[1], $bytes[2]) | Should -Be 'EFBBBF'
+        (Get-Content -LiteralPath $script:PathAnswer -Raw) | Should -Not -Match 'old content'
+        @(Get-ChildItem -LiteralPath $script:out -Filter '*.tmp').Count | Should -Be 0
     }
     It 'writes the CSV in UTF-8 with non-ASCII text intact' {
         $script:PathAnswer = Join-Path $script:out 'u.csv'
