@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Keep number text such as -5 in a CSV cell without a quote.
+- Replace the CSV file in one step, so an interrupted export keeps the old file.
+
 ## [2026.12.19.0028] - 2026-12-19
 
 ## Library entries and parameter labels use Title Case
