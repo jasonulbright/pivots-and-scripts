@@ -7,6 +7,9 @@
 BeforeAll {
     . "$PSScriptRoot\TestHelpers.ps1"
     Import-AppModule
+    # The start script imports SuiteCommon into the session, and the CSV handler calls Export-SuiteCsv from it.
+    # This file imports it here, so its tests do not need another test file to run first.
+    Import-SuiteCommonGlobal
     # AvalonEdit text documents work on any thread; the replace handler edits one.
     foreach ($dll in 'ICSharpCode.AvalonEdit.dll') { [void][System.Reflection.Assembly]::LoadFrom((Join-Path $script:AppRoot "Lib\$dll")) }
     $script:ShellPath = Join-Path $script:AppRoot 'start-pivotsandscripts.ps1'

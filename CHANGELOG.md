@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Make the start script logic tests pass when the test file runs alone.
+
 ## [2026.12.24.0029] - 2026-12-24
 
 ## 4 fixes for CSV export of numbers, signs and file errors
