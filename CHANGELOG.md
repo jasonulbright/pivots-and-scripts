@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [2026.12.25.0030] - 2026-12-25
+
+## 1 test file now passes when it runs alone
+
 ### Fixed
 
 - Make the start script logic tests pass when the test file runs alone.
