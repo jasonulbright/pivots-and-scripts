@@ -59,7 +59,7 @@ The buttons use the rows that the filter shows.
 
 ![The Out-GridView window](../images/results-gridview.png)
 
-A CSV value that starts with `=`, `+`, `-` or `@` gets a single quote in front of it, so that a spreadsheet does not run it as a formula.
+A CSV text value that a spreadsheet reads as a formula gets a single quote in front of it. This is a value that starts with `=`, `+`, `-` or `@`, also after spaces, or with a tab or a line break. A number, such as `-5`, and a single `+` or `-` stay as they are. The tool writes the file as UTF-8 and replaces an old file in one step, so an interrupted export keeps the old file.
 
 ### Send devices to the next step
 
