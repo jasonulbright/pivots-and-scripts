@@ -99,7 +99,7 @@ The Devices tab shows **Script failed** with the exit code when a script fails o
 | Raw | The submit and result records from the site. |
 | Pipeline | Each step of the session with its final state. |
 
-Export the visible rows to CSV or JSON, copy them as a PowerShell command that rebuilds the objects, or open them in Out-GridView. CSV export prefixes values that start with `=`, `+`, `-` or `@` with `'`, so a spreadsheet does not run them as formulas.
+Export the visible rows to CSV or JSON, copy them as a PowerShell command that rebuilds the objects, or open them in Out-GridView. CSV export prefixes text values that start like a formula (`=`, `+`, `-`, `@`, a tab or a line break) with `'`, but keeps numbers such as `-5`, so a spreadsheet does not run them as formulas.
 
 Select result rows and choose **Selection to Pivot** or **Selection to Script** to target only those devices in the next step.
 
