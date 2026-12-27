@@ -11,7 +11,13 @@ BeforeDiscovery {
 
 Describe 'Window smoke test' -Skip:(-not $script:WindowGuard.Allowed) {
     It 'starts the WPF window, switches themes and modes, and closes' {
-        $output = & powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot '..\start-pivotsandscripts.ps1') -SmokeTest 2>&1
+        # The smoke run writes work\ beside the start script, so it runs in a copy of the tool (Q-305).
+        $tree = Join-Path $TestDrive 'tool'
+        [void](New-Item -ItemType Directory -Path $tree)
+        Get-ChildItem -LiteralPath (Split-Path $PSScriptRoot -Parent) -Force |
+            Where-Object { @('.git', '.claude', 'Tests', 'work', 'Logs', 'Reports') -notcontains $_.Name } |
+            Copy-Item -Destination $tree -Recurse -Force
+        $output = & powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File (Join-Path $tree 'start-pivotsandscripts.ps1') -SmokeTest 2>&1
         ($output | Out-String) | Should -Match 'PASS: WPF startup'
     }
 }
