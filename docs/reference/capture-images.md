@@ -44,7 +44,7 @@ A second run inside the command does the missing-console test on a copy of the t
 
 ### One capture at a time
 
-Only one capture runs at a time on a lab computer. The command takes the lock file `C:\guide\capture.lock` before it starts. It waits while another capture holds the file. It refreshes the file every 5 seconds while its capture runs. It removes a lock file that is older than 60 minutes, because that lock is stale. It removes the lock file at the end.
+Only one capture runs at a time on a lab computer. The command takes the lock file `C:\guide\capture.lock` before it starts. It waits while another capture holds the file. It refreshes the file every 5 seconds while its capture runs. It never renames, removes or changes the lock of another owner, whatever its age. Remove a lock that was left behind by hand, only when you know that the run ended. It removes its own lock file at the end.
 
 Each guide has its own names, so that two captures never meet:
 
