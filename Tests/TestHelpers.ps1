@@ -47,7 +47,8 @@ function New-CmStub {
 
 function Remove-CmStub {
     param([string[]]$Name)
-    foreach ($n in $Name) { Remove-Item -Path "function:global:$n" -ErrorAction SilentlyContinue }
+    # Remove-Item with a scope name in the path (function:global:Name) removes nothing and gives no error (Q-306).
+    foreach ($n in $Name) { Remove-Item -Path "function:$n" -ErrorAction SilentlyContinue }
 }
 
 # A client-side CimInstance with the given properties. Typed CIM parameters (Get-CimInstance -InputObject,
